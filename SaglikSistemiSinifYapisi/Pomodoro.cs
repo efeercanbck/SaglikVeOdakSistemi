@@ -6,6 +6,7 @@ namespace SaglikSistemiSinifYapisi
 {
     public class Pomodoro : OdakOturumu
     {
+        //Pomodoronun kaç dakika süreceğini tutuyor. Varsayılan 25dk
         private int _hedefSureDakika = 25;
         public int HedefSureDakika
         {
@@ -19,19 +20,20 @@ namespace SaglikSistemiSinifYapisi
                 _hedefSureDakika = value;
             }
         }
-
-        public bool TamamlandiMi { get; private set; }
+        //Pomodoronun tamamlanıp tamamlanmadığını tutan özellik
+        public bool TamamlandiMi { get; internal set; }
 
         // Hedef süreden geçen süreyi çıkararak kalan saniyeyi bulur
         public int KalanSureSaniye => Math.Max(0, (HedefSureDakika * 60) - GecenSureSaniye);
-
+        //Veritabanı için boş constructor
         public Pomodoro() : base() { }
-
+        //Yeni bir oturum başlatılırken kullanılacak constructor
         public Pomodoro(int uyeId, int hedefSureDakika = 25) : base(uyeId)
         {
             HedefSureDakika = hedefSureDakika;
         }
 
+        //Eğer ki Pomodoro tamamlanmadıysa ve aktifse süre ilerler. Tamamlandıysa durur.
         public override void SaniyeIlerle()
         {
             if (!AktifMi || TamamlandiMi) return;
@@ -50,7 +52,7 @@ namespace SaglikSistemiSinifYapisi
             base.Sifirla();
             TamamlandiMi = false;
         }
-
+        //Ekranda gösterilecek süreyi formatlayıp döndürür (absract olan özelliği override ediliyor)
         public override string EkrandaGosterilecekSureGetir()
         {
             TimeSpan zaman = TimeSpan.FromSeconds(KalanSureSaniye);

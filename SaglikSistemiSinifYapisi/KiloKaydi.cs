@@ -16,7 +16,7 @@ namespace SaglikSistemiSinifYapisi
             get { return _kilo; }
             set 
             {
-                if (_kilo < 30 || _kilo > 300) 
+                if (value < 30 || value > 300) 
                 {
                     throw new ArgumentException("Kilo 30 ile 300 kg aralığında olmalı");
                 }

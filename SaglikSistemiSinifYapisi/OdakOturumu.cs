@@ -6,20 +6,27 @@ namespace SaglikSistemiSinifYapisi
 {
     public abstract class OdakOturumu : IRaporlanabilir, IZamanlanabilir
     {
+        //Kaçıncı Odak oturumu olduğunu tutan ID
         public int ID { get; set; }
+        //Oturumun haagni üyeye ait olduğunu tutan ID
         public int UyeID { get; set; }
+        //Oturumun başlangıç zamanı
         public DateTime BaslangicZamani { get; set; } = DateTime.Now;
-        public int GecenSureSaniye { get; protected set; }
-        public bool AktifMi { get; private set; }
+        //Kronometre ve pomodoro için ortak olan özellik
+        public int GecenSureSaniye { get; internal set; }
+        //Kronometre ve pomodoronun açık olduğunu soran özellik
+        public bool AktifMi { get; internal set; }
 
         // Veritabanına kaydederken veya raporlarken dakika cinsinden kolay erişim
         public int GecenSureDakika => GecenSureSaniye / 60;
 
         // IRaporlanabilir zorunluluğu
         public DateTime IslemTarihi => BaslangicZamani;
-
+        //Veritabanı için boş constructor
         protected OdakOturumu() { }
 
+        // Yeni bir odak oturumu başlatırken kullanılacak constructor
+        //Kimin başlattığını ve ne zaman başlattığını soruyoruz
         protected OdakOturumu(int uyeId)
         {
             UyeID = uyeId;

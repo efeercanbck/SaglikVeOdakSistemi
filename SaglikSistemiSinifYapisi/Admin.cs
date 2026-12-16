@@ -76,10 +76,18 @@ namespace SaglikSistemiSinifYapisi
         {
             return false;
         }
+        // Admin paneli açma aksiyonu, FrmAdminPaneli formunu açmak için ana projeye bırakılıyor. Class library projeleri WinForms form nesnelerine erişemediği için burada sadece Action tanımlıyoruz.
+        //Program.cs içerisinde new FrmGiris komutunun hemen üstüne Admin.PanelAcmaAksiyonu = (admin) => new FrmAdminPaneli(admin).Show(); ekledik. Böylece panel açma işini ana projeye bıraktık
+        public static Action<Admin> PanelAcmaAksiyonu { get; set; }
 
         public override void PanelAc()
         {
-            // FrmAdminPaneli burada açılacak
+            if (PanelAcmaAksiyonu == null)
+            {
+                throw new InvalidOperationException("Admin paneli yönlendirmesi tanımlanmamış.");
+            }
+
+            PanelAcmaAksiyonu(this);
         }
     }
 }

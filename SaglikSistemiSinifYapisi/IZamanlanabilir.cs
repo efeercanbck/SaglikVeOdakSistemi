@@ -6,6 +6,7 @@ namespace SaglikSistemiSinifYapisi
 {
     internal interface IZamanlanabilir
     {
+        //Odak oturumlarının ortak özellikleri
         bool AktifMi { get; }
         void Baslat();
         void Durdur();

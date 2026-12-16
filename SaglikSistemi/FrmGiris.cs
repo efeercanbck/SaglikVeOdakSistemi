@@ -15,6 +15,7 @@ namespace SaglikSistemiSinifYapisi
             // CinsiyetTipi enum değerlerini ComboBox'a güvenli şekilde bağlıyoruz
             cmbCinsiyet.DataSource = Enum.GetValues(typeof(CinsiyetTipi));
             cmbCinsiyet.SelectedItem = CinsiyetTipi.Erkek;
+            VeritabaniYoneticisi.VeritabaniniHazirla();
         }
 
         // Giriş sekmesinden Kayıt sekmesine geçiş
@@ -57,7 +58,7 @@ namespace SaglikSistemiSinifYapisi
                 Uye yeniUye = new Uye(ad, sifre, dogumTarihi, cinsiyet, boy, hedefKilo);
 
                 // TODO: Bir sonraki adımda yazacağımız SQLite katmanı buraya bağlanacak:
-                // VeritabaniYoneticisi.UyeEkle(yeniUye);
+                VeritabaniYoneticisi.UyeEkle(yeniUye);
 
                 MessageBox.Show(
                     $"Tebrikler {yeniUye.KullaniciAdi}! Kaydınız başarıyla oluşturuldu. Şimdi giriş yapabilirsiniz.",
@@ -94,26 +95,7 @@ namespace SaglikSistemiSinifYapisi
                 return;
             }
 
-            // TODO: SQLite katmanı bağlandığında burası veritabanından Kullanici (Uye veya Admin) döndürecek:
-            // Kullanici aktifKullanici = VeritabaniYoneticisi.GirisYap(ad, sifre);
-
-            // Geçici arayüz test bloğu (Veritabanı bağlanınca silinecek):
-            Kullanici aktifKullanici = null;
-            if (ad == "admin" && sifre == "123456")
-            {
-                aktifKullanici = new Admin("admin", "123456", new DateTime(1995, 1, 1), CinsiyetTipi.Erkek);
-            }
-            else if (ad == "uye" && sifre == "123456")
-            {
-                aktifKullanici = new Uye("uye", "123456", new DateTime(2006, 11, 23), CinsiyetTipi.Erkek, 1.72, 70);
-            }
-
-            if (aktifKullanici == null)
-            {
-                MessageBox.Show("Kullanıcı adı veya şifre hatalı!", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
+            Kullanici aktifKullanici = VeritabaniYoneticisi.GirisYap(ad, sifre);
             // POLİMORFİZM: Gelen nesnenin Uye mi Admin mi olduğunu sormadan kendi panelini açtırıyoruz
             this.Hide();
             aktifKullanici.PanelAc();

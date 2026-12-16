@@ -80,11 +80,18 @@ namespace SaglikSistemiSinifYapisi
             Boy = boy;
             HedefKilo = hedefKilo;
         }
+        //Sınıf dosyaları ana projeyi referans almadığı için Form nesnelerine erişemiyoruz. Bu yüzden static Action ile panel açma işini ana projeye bırakıyoruz.
+        public static Action<Uye> PanelAcmaAksiyonu { get; set; }
 
+        //Program.cs içerisinde new FrmGiris komutunun hemen üstüne Uye.PanelAcmaAksiyonu = (uye) => new FrmUyePaneli(uye).Show(); ekledik. Böylece panel açma işini ana projeye bıraktık
         public override void PanelAc()
         {
-            // WinForms arayüz katmanı (FrmUyePaneli) oluşturulduğunda burası tetiklenecek
-            // Örnek: FrmUyePaneli frm = new FrmUyePaneli(this); frm.Show();
+            if (PanelAcmaAksiyonu == null)
+            {
+                throw new InvalidOperationException("Üye paneli yönlendirmesi tanımlanmamış.");
+            }
+
+            PanelAcmaAksiyonu(this);
         }
 
         public List<IRaporlanabilir> TumAktiviteleriGetir()
