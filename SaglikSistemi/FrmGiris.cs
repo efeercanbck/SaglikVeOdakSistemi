@@ -5,6 +5,30 @@ namespace SaglikSistemiSinifYapisi
 {
     public partial class FrmGiris : Form
     {
+
+        private bool cikisyapiliyor = false; // Form kapanırken çıkış yapıldığını belirten bayrak
+
+        private void FrmGiris_FormClosing(object sender, FormClosingEventArgs e)
+        {
+            if (!cikisyapiliyor)
+            {
+                DialogResult result = MessageBox.Show(
+                    "Uygulamadan çıkmak istediğinize emin misiniz?",
+                    "Çıkış Onayı",
+                    MessageBoxButtons.YesNo,
+                    MessageBoxIcon.Question);
+                if (result == DialogResult.No)
+                {
+                    e.Cancel = true; // Form kapanmasını iptal et
+                }
+                else
+                {
+                    cikisyapiliyor = true; // Çıkış yapılıyor bayrağını ayarla
+                    Application.Exit(); // Uygulamayı kapat
+                }
+            }
+        }
+
         public FrmGiris()
         {
             InitializeComponent();
@@ -96,6 +120,11 @@ namespace SaglikSistemiSinifYapisi
             }
 
             Kullanici aktifKullanici = VeritabaniYoneticisi.GirisYap(ad, sifre);
+            if (aktifKullanici == null)
+            {
+                MessageBox.Show("Kullanıcı adı veya şifre hatalı.", "Giriş Başarısız", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                return;
+            }
             // POLİMORFİZM: Gelen nesnenin Uye mi Admin mi olduğunu sormadan kendi panelini açtırıyoruz
             this.Hide();
             aktifKullanici.PanelAc();

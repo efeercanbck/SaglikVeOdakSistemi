@@ -194,7 +194,7 @@ namespace SaglikSistemiSinifYapisi
             lblHosgeldin.ForeColor = Color.FromArgb(180, 210, 220);
             lblHosgeldin.Location = new Point(20, 58);
             lblHosgeldin.Name = "lblHosgeldin";
-            lblHosgeldin.Size = new Size(180, 27);
+            lblHosgeldin.Size = new Size(180, 60);
             lblHosgeldin.TabIndex = 1;
             lblHosgeldin.Text = "Hoş geldin, Üye";
             // 

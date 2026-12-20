@@ -92,6 +92,14 @@ namespace SaglikSistemiSinifYapisi
                 double girilenKilo = (double)nudYeniKilo.Value;
                 DateTime secilenTarih = dtpKiloTarih.Value;
 
+                if (secilenTarih > DateTime.Now)
+                {
+                    MessageBox.Show("Geleceğe yönelik kilo kaydı yapılamaz.", "Geçersiz Tarih", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+
+
+
                 KiloKaydi yeniKayit = new KiloKaydi(_aktifUye.ID, girilenKilo, secilenTarih);
                 VeritabaniYoneticisi.KiloKaydiEkle(yeniKayit);
 
