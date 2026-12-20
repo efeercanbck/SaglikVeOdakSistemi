@@ -428,6 +428,145 @@ namespace SaglikSistemiSinifYapisi
             }
         }
 
+        // TÜM ÜYELERİ ALT GEÇMİŞLERİYLE BİRLİKTE GETİRME (Admin Listeleme ve Analiz İçin)
+        public static List<Uye> TumUyeleriGetir()
+        {
+            var uyeler = new List<Uye>();
+
+            using (var baglanti = BaglantiGetir())
+            {
+                string sorgu = "SELECT * FROM Kullanicilar WHERE Rol = 'Uye' ORDER BY KayitTarihi DESC;";
+
+                using (var cmd = new SQLiteCommand(sorgu, baglanti))
+                using (var r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        uyeler.Add(new Uye
+                        {
+                            ID = Convert.ToInt32(r["ID"]),
+                            KullaniciAdi = r["KullaniciAdi"].ToString(),
+                            Sifre = r["Sifre"].ToString(),
+                            DogumTarihi = DateTime.Parse(r["DogumTarihi"].ToString()),
+                            Cinsiyet = (CinsiyetTipi)Convert.ToInt32(r["Cinsiyet"]),
+                            KayitTarihi = DateTime.Parse(r["KayitTarihi"].ToString()),
+                            Boy = r["Boy"] != DBNull.Value ? Convert.ToDouble(r["Boy"]) : 1.70,
+                            HedefKilo = r["HedefKilo"] != DBNull.Value ? Convert.ToDouble(r["HedefKilo"]) : 70.0
+                        });
+                    }
+                }
+
+                // Ana okuyucu kapandıktan sonra her üyenin alt kayıtlarını dolduruyoruz
+                foreach (var uye in uyeler)
+                {
+                    uye.KiloGecmisi = UyeKiloGecmisiniGetir(uye.ID, baglanti);
+                    uye.AliskanlikGecmisi = UyeAliskanliklariniGetir(uye.ID, baglanti);
+                    uye.OdakOturumlari = UyeOdakOturumlariniGetir(uye.ID, baglanti);
+                }
+            }
+
+            return uyeler;
+        }
+
+        // ÜYE SİLME (ON DELETE CASCADE sayesinde alt kayıtlar da silinir; Admin hesabı korunur)
+        public static bool UyeSil(int uyeId)
+        {
+            using (var baglanti = BaglantiGetir())
+            {
+                string sorgu = "DELETE FROM Kullanicilar WHERE ID = @id AND Rol = 'Uye';";
+                using (var cmd = new SQLiteCommand(sorgu, baglanti))
+                {
+                    cmd.Parameters.AddWithValue("@id", uyeId);
+                    return cmd.ExecuteNonQuery() > 0;
+                }
+            }
+        }
+
+        // CİNSİYET SAYILARINI GROUP BY İLE ÇEKME
+        public static (int KadinSayisi, int ErkekSayisi, int ToplamUye) CinsiyetSayilariniGetir()
+        {
+            int kadin = 0;
+            int erkek = 0;
+            int toplam = 0;
+
+            using (var baglanti = BaglantiGetir())
+            {
+                string sorgu = @"
+                    SELECT Cinsiyet, COUNT(*) AS Adet
+                    FROM Kullanicilar
+                    WHERE Rol = 'Uye'
+                    GROUP BY Cinsiyet;";
+
+                using (var cmd = new SQLiteCommand(sorgu, baglanti))
+                using (var r = cmd.ExecuteReader())
+                {
+                    while (r.Read())
+                    {
+                        int cinsiyet = Convert.ToInt32(r["Cinsiyet"]);
+                        int adet = Convert.ToInt32(r["Adet"]);
+                        toplam += adet;
+
+                        if (cinsiyet == (int)CinsiyetTipi.Kadin) kadin = adet;
+                        else if (cinsiyet == (int)CinsiyetTipi.Erkek) erkek = adet;
+                    }
+                }
+            }
+
+            return (kadin, erkek, toplam);
+        }
+
+        // BELİRLİ BİR ÜYENİN TOPLAM ODAK SÜRESİ (SANİYE)
+        public static int UyeOdakSuresiSaniyeGetir(int uyeId)
+        {
+            using (var baglanti = BaglantiGetir())
+            {
+                string sorgu = "SELECT COALESCE(SUM(GecenSureSaniye), 0) FROM OdakOturumlari WHERE UyeID = @id;";
+                using (var cmd = new SQLiteCommand(sorgu, baglanti))
+                {
+                    cmd.Parameters.AddWithValue("@id", uyeId);
+                    return Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+        }
+
+        // TÜM SİSTEMİN TOPLAM ODAK SÜRESİ (SANİYE)
+        public static int ToplamOdakSuresiSaniyeGetir()
+        {
+            using (var baglanti = BaglantiGetir())
+            {
+                string sorgu = "SELECT COALESCE(SUM(GecenSureSaniye), 0) FROM OdakOturumlari;";
+                using (var cmd = new SQLiteCommand(sorgu, baglanti))
+                {
+                    return Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+        }
+
+        // MODÜL BAZLI TOPLAM KAYIT SAYILARI
+        public static Dictionary<string, int> ModulKullanimSayilariniGetir()
+        {
+            var dagilim = new Dictionary<string, int>();
+
+            using (var baglanti = BaglantiGetir())
+            {
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM KiloKayitlari;", baglanti))
+                {
+                    dagilim["Kilo Takip"] = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM Aliskanliklar;", baglanti))
+                {
+                    dagilim["Alışkanlık Takip"] = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+
+                using (var cmd = new SQLiteCommand("SELECT COUNT(*) FROM OdakOturumlari;", baglanti))
+                {
+                    dagilim["Odaklanma"] = Convert.ToInt32(cmd.ExecuteScalar());
+                }
+            }
+
+            return dagilim;
+        }
 
     }
 }
